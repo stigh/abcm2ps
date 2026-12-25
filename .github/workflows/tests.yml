@@ -1,0 +1,58 @@
+name: Tests
+
+on:
+  pull_request:
+  push:
+    branches: [master]
+
+permissions:
+  contents: read
+
+jobs:
+  compare:
+    name: Compare (${{ matrix.name }})
+    runs-on: ubuntu-26.04
+    timeout-minutes: 10
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - name: gcc
+            cc: gcc
+          - name: clang
+            cc: clang
+          - name: sanitizers
+            cc: gcc
+            flags: -fsanitize=address,undefined -fno-sanitize-recover=undefined
+    env:
+      # build without pango, so that no fonts are needed
+      PKG_CONFIG: "false"
+    steps:
+      # The first parent of the checked out commit is the reference. It is the
+      # base branch in a pull request and the previous commit after a merge.
+      # When several commits go directly to master, only the last is compared.
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 2
+          persist-credentials: false
+
+      - name: Build the reference
+        run: |
+          git worktree add ../reference HEAD^1
+          cd ../reference
+          ./configure
+          make -j"$(nproc)" abcm2ps
+
+      - name: Build
+        env:
+          CC: ${{ matrix.cc }}
+          CFLAGS: ${{ matrix.flags }}
+          LDFLAGS: ${{ matrix.flags }}
+        run: |
+          ./configure
+          make -j"$(nproc)" abcm2ps
+
+      - name: Compare the output
+        env:
+          ASAN_OPTIONS: detect_leaks=0
+        run: tests/compare.sh ../reference/abcm2ps ./abcm2ps
