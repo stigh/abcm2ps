@@ -133,8 +133,9 @@ static int calculate_beam(struct BEAM *bm,
 {
 	struct SYMBOL *s, *s2;
 	int notes, nflags, staff, voice, two_staves, two_dir, visible = 0;
-	float x, y, ys, a, b, max_stem_err;
-	float sx, sy, sxx, sxy, syy, a0, stem_xoff, scale;
+	float x, y, ys, a, max_stem_err;
+	float a0, stem_xoff, scale;
+	double b, sx, sy, sxx, sxy, syy;
 	static float min_tb[2][6] = {
 		{STEM_MIN, STEM_MIN,
 			STEM_MIN2, STEM_MIN3, STEM_MIN4, STEM_MIN4},
@@ -263,7 +264,9 @@ if (s1->xs == s2->xs)
 		s->xs = x;
 		y = s->ys + staff_tb[s->staff].y;
 		sx += x; sy += y;
-		sxx += x * x; sxy += x * y; syy += y * y;
+		sxx += (double) x * x;
+		sxy += (double) x * y;
+		syy += (double) y * y;
 		if (s == s2)
 			break;
 	}
