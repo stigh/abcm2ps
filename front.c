@@ -477,7 +477,7 @@ void frontend(unsigned char *s,
 {
 	unsigned char *p, *q, c, *begin_end, sep;
 	int i, l, str_cnv_p, histo, end_len;
-	char prefix_sav[4];
+	static char prefix_sav[4];
 	int latin_sav = 0;		/* have C compiler happy */
 
 	begin_end = NULL;

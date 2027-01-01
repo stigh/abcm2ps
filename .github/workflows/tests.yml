@@ -52,6 +52,11 @@ jobs:
           ./configure
           make -j"$(nproc)" abcm2ps
 
+      - name: Check included files
+        env:
+          ASAN_OPTIONS: detect_leaks=0
+        run: tests/include.sh ./abcm2ps
+
       - name: Compare the output
         env:
           ASAN_OPTIONS: detect_leaks=0
